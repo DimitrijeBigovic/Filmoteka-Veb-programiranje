@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Filmoteka - Izmjena Recenzije</title>
+    <link href="style.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+        <a href="index.php"><i class="fas fa-film"></i> Film<span>oteka</span></a>
+    </div>
+
+    <nav class="nav-links">
+        <a href="index.php">Početna</a>
+        <a href="filmovi.php">Svi filmovi</a>
+
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+        <a href="profil.php">Moj Profil</a>
+        <?php } ?>
+
+        <?php if (isset($_SESSION['korisnik_id']) && $_SESSION['tip_id'] == 1) { ?>
+        <a href="admin-panel.php">Admin Panel</a>
+        <?php } ?>
+    </nav>
+
+    <div class="auth-buttons">
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+
+        <span style="margin-right: 15px;">
+                <?php echo $_SESSION['korisnicko_ime']; ?>
+            </span>
+
+        <a class="btn-login" href="logout.php">Odjava</a>
+
+        <?php } else { ?>
+
+        <a class="btn-login" href="login.php">Prijava</a>
+        <a class="btn-register" href="register.php">Registracija</a>
+
+        <?php } ?>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="form-section" style="max-width: 700px; margin: 50px auto;">
+        <h1 style="margin-bottom: 25px;">Izmijeni recenziju: </h1>
+        <h2 style="margin-bottom: 25px;"> <?php echo $row_getRecenzija['ime_filma']; ?>: </h2>
+
+        <form action="edit-recenzija.php?id= <?php echo $row_getRecenzija['Recenzija_id']; ?>" method="POST">
+
+            <input name="film_id" type="hidden" value="<?php echo $row_getRecenzija['film_id']; ?>">
+
+            <div class="form-group">
+                <label>Ocjena</label>
+                <select name="ocjena" required>
+                    <option value="10"
+                    <?php if ($row_getRecenzija['ocjena'] == 10) echo "selected"; ?>>10 - Savršenstvo</option>
+                    <option value="9"
+                    <?php if ($row_getRecenzija['ocjena'] == 9) echo "selected"; ?>>9 - Odličan</option>
+                    <option value="8"
+                    <?php if ($row_getRecenzija['ocjena'] == 8) echo "selected"; ?>>8 - Veoma dobar</option>
+                    <option value="7"
+                    <?php if ($row_getRecenzija['ocjena'] == 7) echo "selected"; ?>>7 - Dobar</option>
+                    <option value="6"
+                    <?php if ($row_getRecenzija['ocjena'] == 6) echo "selected"; ?>>6 - Solidno</option>
+                    <option value="5"
+                    <?php if ($row_getRecenzija['ocjena'] == 5) echo "selected"; ?>>5 - Prosječno</option>
+                    <option value="4"
+                    <?php if ($row_getRecenzija['ocjena'] == 4) echo "selected"; ?>>4 - Slabo</option>
+                    <option value="3"
+                    <?php if ($row_getRecenzija['ocjena'] == 3) echo "selected"; ?>>3 - Loše</option>
+                    <option value="2"
+                    <?php if ($row_getRecenzija['ocjena'] == 2) echo "selected"; ?>>2 - Veoma loše</option>
+                    <option value="1"
+                    <?php if ($row_getRecenzija['ocjena'] == 1) echo "selected"; ?>>1 - Katastrofa</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Komentar</label>
+                <textarea name="sadrzajRecenzije" required><?php echo $row_getRecenzija['komentar']; ?></textarea>
+            </div>
+
+            <button class="btn-submit" type="submit">
+                Sačuvaj izmjene
+            </button>
+
+            <a class="btn-submit" href="profil.php"
+               style="display: inline-block; margin-top: 15px; width: 10%; padding: 5px 5px 5px 5px;">
+                Nazad
+            </a>
+
+        </form>
+    </section>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 Filmoteka. Projektni zadatak iz Veba.</p>
+</footer>
+
+</body>
+</html>

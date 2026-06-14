@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Filmoteka - Registracija</title>
+    <link href="style.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<header class="navbar">
+    <div class="logo"><a href="index.php"><i class="fas fa-film"></i> Film<span>oteka</span></a></div>
+    <nav class="nav-links">
+        <a href="index.php">Početna</a>
+        <a href="filmovi.php">Svi filmovi</a>
+
+
+    </nav>
+    <div class="auth-buttons">
+        <a class="btn-login" href="login.php">Prijava</a>
+        <a class="btn-register active" href="register.php">Registracija</a>
+    </div>
+</header>
+
+<main class="container">
+    <div class="form-container">
+        <h2>Kreirajte nalog</h2>
+        <form action="register.php" id="registerForm" method="POST">
+            <div class="form-group">
+                <label>Korisničko ime</label>
+                <input id="regUser" name="regUser" placeholder="Unesite korisničko ime" required type="text">
+            </div>
+            <div class="form-group">
+                <label>Email adresa</label>
+                <input id="regEmail" name="regEmail" placeholder="Unesite email" required type="email">
+            </div>
+            <div class="form-group">
+                <label>Lozinka</label>
+                <input id="regPass" name="regPass" placeholder="Minimum 6 karaktera" required type="password">
+            </div>
+            <div class="form-group">
+                <label>Potvrdite lozinku</label>
+                <input id="regPassConfirm" placeholder="Ponovite lozinku" required type="password">
+            </div>
+            <button class="btn-submit" type="submit">Registruj se</button>
+        </form>
+        <p style="margin-top: 20px; text-align: center; color: #a0a5b5; font-size: 14px;">Već imate nalog? <a
+                href="login.php" style="color: #e50914;">Prijavite se</a></p>
+    </div>
+</main>
+
+<footer><p>&copy; 2026 Filmoteka. Projektni zadatak iz Veba.</p></footer>
+</body>
+
+
+<script>
+    document.getElementById('registerForm').addEventListener('submit', function (event) {
+        var lozinka = document.getElementById('regPass').value;
+        var potvrda = document.getElementById('regPassConfirm').value;
+
+
+        if (lozinka.length < 6) {
+            alert('Lozinka mora imati najmanje 6 karaktera!');
+            event.preventDefault();
+            return;
+        }
+
+
+        if (lozinka !== potvrda) {
+            alert('Lozinke se ne podudaraju! Molimo pokušajte ponovo.');
+            event.preventDefault();
+            return;
+        }
+    });
+</script>
+
+</html>

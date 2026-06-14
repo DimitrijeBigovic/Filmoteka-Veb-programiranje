@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Filmoteka - Admin Panel</title>
+    <link href="style.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<header class="navbar">
+    <div class="logo"><a href="index.php"><i class="fas fa-film"></i> Film<span>oteka</span></a></div>
+    <nav class="nav-links">
+        <a href="index.php">Početna</a>
+        <a href="filmovi.php">Svi filmovi</a>
+        <a href="profil.php">Moj Profil</a>
+        <a class="active" href="admin-panel.php">Admin Panel</a>
+    </nav>
+    <div class="auth-buttons">
+
+
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+
+        <span style="margin-right: 15px;">
+            <?php echo $_SESSION['korisnicko_ime']; ?>
+        </span>
+
+        <a class="btn-login" href="logout.php">Odjava</a>
+
+        <?php } else { ?>
+
+        <a class="btn-login" href="login.php">Prijava</a>
+        <a class="btn-register" href="register.php">Registracija</a>
+
+        <?php } ?>
+    </div>
+</header>
+
+<main class="container" style="display: flex; gap: 30px; flex-wrap: wrap;">
+
+    <div style="flex: 1; min-width: 300px; background: #1a1e26; padding: 25px; border-radius: 8px; border: 1px solid #242b35; height: fit-content; ">
+        <h3><i class="fas fa-plus"></i> Dodaj novi film</h3>
+        <form action="addMovie.php"  enctype="multipart/form-data" method="POST"
+              style="margin-top: 15px;">
+            <div class="form-group">
+                <label>Naziv filma</label>
+                <input name="nazivFilma" placeholder="Npr. Interstellar" required type="text">
+            </div>
+            <div class="form-group">
+                <label>Godina izdanja</label>
+                <input name="godinaFilma" placeholder="Npr. 2014" required type="number">
+            </div>
+            <div class="form-group">
+                <label>Zanr</label>
+                <div class="checkbox-group">
+                    <?php while($zanr=$result_zanrovi->fetch_assoc()){ ?>
+                    <label class="checkbox-item">
+                        <input name="zanrovi[]" type="checkbox" value="<?php echo $zanr['id']; ?>">
+                        <?php echo $zanr['naziv']; ?>
+                    </label>
+
+
+                    <?php } ?>
+                </div>
+
+            </div>
+            <div class="form-group">
+                <label>Opis (Sadržaj)</label>
+                <textarea name="sadrzajFilma" placeholder="Kratak sadržaj filma..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Slika Filma</label>
+                <input accept="image/*" name="photo" placeholder="Slika filma" required type="file">
+            </div>
+            <button class="btn-submit" type="submit">Sačuvaj film</button>
+        </form>
+    </div>
+
+
+    <div style="flex: 2; min-width: 400px;">
+        <h3>Upravljanje katalogom filmova</h3>
+        <table class="admin-table">
+            <thead>
+            <tr>
+                <th>Naziv</th>
+                <th>Godina</th>
+                <th>Akcije</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php while($film= $result->fetch_assoc()){?>
+            <tr>
+                <td><?php echo $film['naziv']?></td>
+                <td><?php echo $film['godina'] ?></td>
+                <td>
+                    <a class="btn-action btn-edit" href="edit-film.php?id=<?php echo $film['id']; ?>"><i
+                            class="fas fa-edit"></i> Uredi</a>
+                    <a class="btn-action btn-delete" href="deleteMovie.php?id=<?php echo $film['id']; ?>"><i
+                            class="fas fa-trash"></i> Obriši</a>
+                </td>
+
+            </tr>
+            <?php } ?>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer><p>&copy; 2026 Filmoteka. Projektni zadatak iz Veba.</p></footer>
+</body>
+</html>

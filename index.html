@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Filmoteka - Online Katalog Filmova</title>
+    <link href="style.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+
+<header class="navbar">
+    <div class="logo">
+        <a href="index.php"><i class="fas fa-film"></i> Film<span>oteka</span></a>
+    </div>
+    <nav class="nav-links">
+        <a class="active" href="index.php">Početna</a>
+        <a href="filmovi.php">Svi filmovi</a>
+
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+        <a href="profil.php">Moj Profil</a>
+        <?php } ?>
+        <?php
+if (isset($_SESSION['korisnik_id']) && $_SESSION['tip_id'] == 1) {?>
+        <a href="admin-panel.php">Admin Panel</a>
+        <?php }
+?>
+
+    </nav>
+    <div class="auth-buttons">
+
+
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+
+        <span style="margin-right: 15px;">
+            <?php echo $_SESSION['korisnicko_ime']; ?>
+        </span>
+
+        <a class="btn-login" href="logout.php">Odjava</a>
+
+        <?php } else { ?>
+
+        <a class="btn-login" href="login.php">Prijava</a>
+        <a class="btn-register" href="register.php">Registracija</a>
+
+        <?php } ?>
+    </div>
+</header>
+
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Svijet filmova na jednom mjestu</h1>
+        <p>Pretražite omiljene naslove, pročitajte recenzije i ocijenite glumačku postavu.</p>
+
+
+        <div class="search-container">
+            <input id="searchInput" placeholder="Pretraži filmove po nazivu, glumcima ili žanru..." type="text">
+            <button type="button"><i class="fas fa-search"></i></button>
+        </div>
+    </div>
+</section>
+
+<main class="container">
+    <div class="section-header">
+        <h2>Popularni Filmovi</h2>
+        <div class="filter-dropdown">
+            <select id="zanrFilter">
+                <option value="">Svi žanrovi</option>
+               <?php while($rowZanr=$result_zanr->fetch_assoc() ) { ?>
+
+                <option value="<?php echo $rowZanr['id']; ?>">
+                    <?php echo $rowZanr['naziv']; ?>
+                </option>
+
+
+                <?php } ?>
+            </select>
+        </div>
+    </div>
+
+
+    <div class="movie-grid" id="movieGrid">
+
+        <?php while($row=$result->fetch_assoc()) { ?>
+        <div class="movie-card">
+            <div class="movie-poster">
+                <?php if (!empty($row['putanja'])) { ?>
+                <img alt="Poster" src="<?php echo $row['putanja']; ?>">
+                <?php } else { ?>
+                <img alt="Poster" src="slike/default.jpg">
+                <?php } ?>
+                <div class="movie-rating">
+                    <i class="fas fa-star"></i> <?php
+                        if($row['avgOcjena'] == null){
+echo "Nema ocjenu";
+
+
+}else{
+echo $row['avgOcjena'];
+}
+
+?>
+                </div>
+            </div>
+            <div class="movie-info">
+                <h3><?php   echo $row['naziv']; ?></h3>
+                <span class="movie-year"><?php echo $row['godina'];  ?></span> · <span
+                    class="movie-genre"><?php echo $row['zanrovi'];  ?></span>
+                <p class="movie-cast"><strong>Uloge:</strong> <?php echo $row['glumci'];  ?></p>
+                <a class="btn-details" href="film-detalji.php?id=<?php echo $row['film_id'];  ?>">Pogledaj detalje</a>
+            </div>
+        </div>
+        <?php } ?>
+
+
+    </div>
+</main>
+
+
+<footer>
+    <p>&copy; 2026 Filmoteka. Projektni zadatak iz Veba.</p>
+</footer>
+<script>
+    let searchInput = document.getElementById('searchInput');
+    let movieGrid = document.getElementById('movieGrid');
+    let pocetniMovieGrid = movieGrid.innerHTML;
+    let zanrFilter = document.getElementById('zanrFilter');
+
+    searchInput.addEventListener("keyup", function () {
+
+        let searchValue = searchInput.value;
+        if (searchValue.trim() == "") {
+            movieGrid.innerHTML = pocetniMovieGrid;
+            return;
+        }
+        let xhr = new XMLHttpRequest();
+
+        xhr.open("GET", "search-movie-index.php?search=" + encodeURIComponent(searchValue), true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                movieGrid.innerHTML = xhr.responseText;
+            }
+        };
+
+        xhr.send();
+    });
+    zanrFilter.addEventListener("change", function () {
+        let searchValue = zanrFilter.value;
+        if (searchValue.trim() == "") {
+            movieGrid.innerHTML = pocetniMovieGrid;
+            return;
+        }
+        let xhr = new XMLHttpRequest();
+        xhr.open("GET", "index.php?ajax=1&zanr="+ encodeURIComponent(searchValue), true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                movieGrid.innerHTML = xhr.responseText;
+
+            }
+        }
+        xhr.send();
+
+    });
+
+
+</script>
+
+</body>
+</html>

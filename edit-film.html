@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Izmjena filma</title>
+    <link href="style.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">
+        <a href="index.php">Film<span>oteka</span></a>
+    </div>
+
+    <nav class="nav-links">
+        <a href="index.php">Početna</a>
+        <a href="filmovi.php">Svi filmovi</a>
+        <a href="profil.php">Moj Profil</a>
+        <a class="active" href="admin-panel.php">Admin Panel</a>
+    </nav>
+
+    <div class="auth-buttons">
+        <span style="margin-right: 15px;">
+            <?php echo $_SESSION['korisnicko_ime']; ?>
+        </span>
+        <a class="btn-login" href="logout.php">Odjava</a>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="form-container">
+        <h2>Izmjena filma</h2>
+
+        <form action="edit-film.php?id=<?php echo $film_id; ?>" enctype="multipart/form-data" method="POST">
+
+            <input name="film_id" type="hidden" value="<?php echo $film['id_film']; ?>">
+
+            <div class="form-group">
+                <label>Naziv filma</label>
+                <input name="naziv" required type="text" value="<?php echo $film['naziv']; ?>">
+            </div>
+
+            <div class="form-group">
+                <label>Godina izdanja</label>
+                <input name="godina" required type="number" value="<?php echo $film['godina']; ?>">
+            </div>
+
+            <div class="form-group">
+                <label>Opis filma</label>
+                <textarea name="sadrzaj" required><?php echo $film['sadrzaj']; ?></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Trenutna slika</label>
+                <br>
+                <?php
+$putanjaSlike = "";
+
+if (!empty($film['putanja'])) {
+    $putanjaSlike = __DIR__ . "/" . $film['putanja'];
+}
+?>
+
+                <?php if (!empty($film['putanja'])) { ?>
+                <img alt="Slika filma"
+                     src="<?php echo $film['putanja']; ?>"
+                     style="width: 180px; border-radius: 8px; margin-bottom: 15px;">
+                <?php } else { ?>
+                <p style="color: #a0a5b5;">Ovaj film nema sliku.</p>
+                <?php } ?>
+            </div>
+
+            <div class="form-group">
+                <label>Promijeni sliku</label>
+                <input accept="image/*" name="photo" type="file">
+                <small style="color: #a0a5b5;">
+                    Ako ne izabereš novu sliku, ostaje trenutna.
+                </small>
+            </div>
+
+            <button class="btn-submit" type="submit">Sačuvaj izmjene</button>
+
+        </form>
+    </div>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 Filmoteka. Projektni zadatak iz Veba.</p>
+</footer>
+
+</body>
+</html>

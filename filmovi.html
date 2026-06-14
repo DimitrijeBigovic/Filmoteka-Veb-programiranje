@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Filmoteka - Svi Filmovi</title>
+    <link href="style.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<header class="navbar">
+    <div class="logo"><a href="index.php"><i class="fas fa-film"></i> Film<span>oteka</span></a></div>
+    <nav class="nav-links">
+        <a href="index.php">Početna</a>
+        <a class="active" href="filmovi.php">Svi filmovi</a>
+
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+        <a href="profil.php">Moj Profil</a>
+        <?php } ?>
+
+        <?php
+if (isset($_SESSION['korisnik_id']) && $_SESSION['tip_id'] == 1) {?>
+        <a href="admin-panel.php">Admin Panel</a>
+        <?php }
+?>
+
+    </nav>
+    <div class="auth-buttons">
+
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+
+        <span style="margin-right: 15px;">
+            <?php echo $_SESSION['korisnicko_ime']; ?>
+        </span>
+
+        <a class="btn-login" href="logout.php">Odjava</a>
+
+        <?php } else { ?>
+
+        <a class="btn-login" href="login.php">Prijava</a>
+        <a class="btn-register" href="register.php">Registracija</a>
+
+        <?php } ?>
+    </div>
+</header>
+
+<main class="container">
+    <div class="section-header">
+        <h2>Kompletan Katalog</h2>
+    </div>
+
+    <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+
+        <aside style="flex: 1; min-width: 250px; background: #1a1e26; padding: 20px; border-radius: 8px; height: fit-content;">
+            <h3><i class="fas fa-filter"></i> Filtriranje</h3>
+            <div class="form-group" style="margin-top: 15px;">
+                <label>Sortiraj po:</label>
+                <select id="sortBy">
+                    <option value="novo">Najnovije</option>
+                    <option value="ocjena">Najbolje ocenjeno</option>
+                    <option value="naziv">Naziv (A-Z)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Godina izdanja:</label>
+                <input id="filterYear" placeholder="Npr. 2020" type="number">
+            </div>
+
+            <div class="form-group">
+                <label> Zanr: </label>
+                <select id="sortByZanr">
+                    <option value="">Svi žanrovi</option>
+                    <?php while($rowZanr=$result_zanr->fetch_assoc()){?>
+
+                    <option value="<?php echo $rowZanr['id']; ?>">
+                        <?php echo $rowZanr['naziv']; ?>
+                    </option>
+
+
+                    <?php } ?>
+
+                </select>
+            </div>
+        </aside>
+
+
+        <div style="flex: 3;">
+            <div class="movie-grid" id="movie-grid">
+                <?php
+while($row=$result_film->fetch_assoc()){ ?>
+                <div class="movie-card">
+                    <div class="movie-poster">
+                        <?php if (!empty($row['putanja'])) { ?>
+                        <img alt="Poster" src="<?php echo $row['putanja']; ?>">
+                        <?php } else { ?>
+                        <img alt="Poster" src="slike/default.jpg">
+                        <?php } ?>
+                        <div class="movie-rating"><i class="fas fa-star"></i> <?php
+                        if($row['ocjenaAVG'] == null){
+echo "Nema ocjenu";
+
+
+}else{
+echo $row['ocjenaAVG'];
+}
+
+?></div>
+                    </div>
+                    <div class="movie-info">
+                        <h3><?php echo $row['naziv'] ?></h3>
+                        <span class="movie-year"><?php echo $row['godina'] ?></span>
+                        <a class="btn-details" href="film-detalji.php?id=<?php echo $row['film_id']?>">Detaljnije</a>
+                    </div>
+                </div>
+                <?php } ?>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer><p>&copy; 2026 Filmoteka. Projektni zadatak iz Veba.</p></footer>
+<script>
+    let sortBy = document.getElementById("sortBy");
+    let filterYear = document.getElementById("filterYear");
+    let sortByZanr = document.getElementById("sortByZanr");
+    let movieGrid = document.getElementById("movie-grid");
+
+    function filtrirajFilmove() {
+        let sort = sortBy.value;
+        let godina = filterYear.value;
+        let zanr = sortByZanr.value;
+
+
+        let xhr = new XMLHttpRequest();
+
+
+        xhr.open(
+            "GET",
+            "filmovi.php?ajax=1&sortBy=" + encodeURIComponent(sort) + "&godina=" + encodeURIComponent(godina) + "&zanr=" + encodeURIComponent(zanr), true
+        );
+        xhr.onload = function () {
+            if (xhr.status == 200) {
+                movieGrid.innerHTML = xhr.responseText;
+
+            }
+        };
+        xhr.send();
+
+
+    }
+
+    sortBy.addEventListener("change", filtrirajFilmove);
+    sortByZanr.addEventListener("change", filtrirajFilmove);
+    filterYear.addEventListener("keyup", filtrirajFilmove);
+
+
+</script>
+</body>
+</html>

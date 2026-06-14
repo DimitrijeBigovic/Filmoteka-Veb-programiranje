@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Filmoteka - Moj Profil</title>
+    <link href="style.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<header class="navbar">
+    <div class="logo"><a href="index.php"><i class="fas fa-film"></i> Film<span>oteka</span></a></div>
+    <nav class="nav-links">
+        <a href="index.php">Početna</a>
+        <a href="filmovi.php">Svi filmovi</a>
+
+        <a class="active" href="profil.php">Moj Profil</a>
+
+        <?php
+if ($korisnik['tip_id'] == 1) {?>
+        <a href="admin-panel.php">Admin Panel</a>
+        <?php }
+?>
+    </nav>
+    <div class="auth-buttons">
+
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+
+        <span style="margin-right: 15px;">
+            <?php echo $_SESSION['korisnicko_ime']; ?>
+        </span>
+        <?php } ?>
+
+        <a class="btn-login" href="logout.php">Odjava</a>
+    </div>
+</header>
+
+<main class="container">
+    <div style="background: #1a1e26; padding: 30px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #242b35;">
+        <h2><i class="fas fa-user"></i> Korisnički profil</h2>
+        <p style="margin-top: 10px; color: #a0a5b5;">Korisničko ime: <strong
+                style="color: white;"> <?php echo $korisnik['korisnicko_ime']; ?> </strong></p>
+        <p style="color: #a0a5b5;">Email: <strong style="color: white;"><?php echo $korisnik['email']; ?></strong></p>
+        <p style="color: #a0a5b5;">Tip korisnika: <span
+                style="background: #242b35; padding: 2px 8px; border-radius: 4px; color: #ffc107; font-size: 14px;"> <?php
+if ($korisnik['tip_id'] == 1) {
+    echo "Admin";
+} else {
+    echo "Običan korisnik";
+}
+?></span>
+        </p>
+        <button class="btn-submit" style="width: 15%;margin-top: 15px  "><a class="btn-submit" href="export-recenzije.php">EXPORT
+            RECENZIJE</a>
+        </button>
+        <form action="import-recenzije.php" class="form-container" enctype="multipart/form-data" method="post"
+              style="margin: 15px 25px 2px 2px;">
+            <div class="form-group">
+                <label> IMPORT RECENZIJE</label>
+                <input accept=".json" name="json_file" required type="file">
+            </div>
+            <div class="from-group">
+                <button class="btn-submit" style="margin-top: 15px  " type="submit">SUBMIT</button>
+            </div>
+        </form>
+
+    </div>
+
+    <h3>Moje recenzije (Imate pravo izmjene i brisanja)</h3>
+    <table class="admin-table">
+        <thead>
+        <tr>
+            <th>Film</th>
+            <th>Ocjena</th>
+            <th>Komentar</th>
+            <th>Akcije</th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php while($row_recenzije=$result_recenzije->fetch_assoc()) { ?>
+        <tr>
+            <td><strong><?php echo $row_recenzije['naziv'];  ?></strong></td>
+            <td><span style="color: #ffc107;"><i
+                    class="fas fa-star"></i><?php echo $row_recenzije['ocjena'];  ?> </span></td>
+            <td><?php echo $row_recenzije['komentar'];  ?></td>
+            <td>
+                <!-- AJAX UPDATE i DELETE operacije tražene skriptom -->
+                <a class="btn-action btn-edit"
+                   href="edit-recenzija.php?id=<?php echo $row_recenzije['id_recenzije']; ?>"><i
+                        class="fas fa-edit"></i> Izmjeni</a>
+                <a class="btn-action btn-delete"
+                   href="delete-recenzija.php?id=<?php echo $row_recenzije['id_recenzije']; ?>"><i
+                        class="fas fa-trash"></i> Obriši</a>
+            </td>
+        </tr>
+        <?php } ?>
+        </tbody>
+    </table>
+</main>
+
+<footer><p>&copy; 2026 Filmoteka. Projektni zadatak iz Veba.</p></footer>
+</body>
+</html>

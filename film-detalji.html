@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Filmoteka - Detalji Filma</title>
+    <link href="style.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+<header class="navbar">
+    <div class="logo"><a href="index.php"><i class="fas fa-film"></i> Film<span>oteka</span></a></div>
+    <nav class="nav-links">
+        <a href="index.php">Početna</a>
+        <a href="filmovi.php">Svi filmovi</a>
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+        <a href="profil.php">Moj Profil</a>
+        <?php } ?>
+        <?php
+if (isset($_SESSION['korisnik_id']) && $_SESSION['tip_id'] == 1) {?>
+        <a href="admin-panel.php">Admin Panel</a>
+        <?php }
+?>
+    </nav>
+    <div class="auth-buttons">
+        <?php if (isset($_SESSION['korisnik_id'])) { ?>
+
+        <span style="margin-right: 15px;">
+            <?php echo $_SESSION['korisnicko_ime']; ?>
+        </span>
+
+        <a class="btn-login" href="logout.php">Odjava</a>
+
+        <?php } else { ?>
+
+        <a class="btn-login" href="login.php">Prijava</a>
+        <a class="btn-register" href="register.php">Registracija</a>
+
+        <?php } ?>
+    </div>
+
+
+</header>
+
+<main class="container">
+    <div class="movie-details-layout">
+
+        <div class="details-poster">
+            <?php if (!empty($row['putanja'])) { ?>
+            <img alt="Poster" src="<?php echo $row['putanja']; ?>">
+            <?php } else { ?>
+            <img alt="Poster" src="slike/default.jpg">
+            <?php } ?>
+        </div>
+        <div class="details-content">
+            <h1 style="font-size: 36px; margin-bottom: 10px;"><?php echo $row['naziv']?> (<?php echo $row['godina']?>)</h1>
+            <p style="color: #ffc107; font-size: 20px; margin-bottom: 20px;"><i
+                    class="fas fa-star"></i> <?php echo $row_ocjena['ocjenaAVG'] ?> / 10
+                (Ukupno ocjena)</p>
+            <p style="font-size: 18px; margin-bottom: 20px; color: #cfd2dc;">
+                Sadržaj: <?php echo $row['sadrzaj']?>
+            </p>
+            <p><strong>Žanr:</strong> <?php if ($result_Zanrovi->num_rows>0) {
+                while ($zanr=$result_Zanrovi->fetch_assoc()) {
+
+                echo $zanr['ZanrNaziv'] .",";
+                }
+                }?>
+
+            </p>
+            <p style="margin-bottom: 30px;"><strong>Glumačka postava:</strong> <?php if ($result_glumci->num_rows>0) {
+                while ($glumci=$result_glumci->fetch_assoc()) {
+
+                echo $glumci['ime']. " " . $glumci['prezime'] .", ";
+                }
+                }?></p>
+
+            <hr style="border: 1px solid #242b35; margin-bottom: 30px;">
+
+
+            <div style="background: #1a1e26; padding: 25px; border-radius: 8px; margin-bottom: 40px;">
+                <h3><i class="fas fa-pen"></i> Ostavi recenziju</h3>
+                <form action="recenzija.php" method="POST" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <input name="film_id" type="hidden" value="<?php echo $row['film_id']; ?>">
+                        <input hidden="hidden" name="datum" type="date" value="<?php echo date('yyyy-MM-dd'); ?>">
+                        <label>Tvoja ocjena (1-10):</label>
+                        <select name="ocjena" required>
+                            <option value="10">10 - Savršenstvo</option>
+                            <option value="9">9 - Odličan</option>
+                            <option value="8">8 - Veoma dobar</option>
+                            <option value="7">7 - Dobar</option>
+                            <option value="6">6 - Solidno</option>
+                            <option value="5">5 - Prosjecno</option>
+                            <option value="4">4 - Slabo</option>
+                            <option value="3">3 - Lose</option>
+                            <option value="2">2 - Veoma lose</option>
+                            <option value="1">1 - Katastorfa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Komentar:</label>
+                        <textarea name="sadrzajRecenzije" placeholder="Napiši svoje utiske o filmu..."></textarea>
+                    </div>
+                    <button class="btn-submit" style="width: auto; padding: 10px 30px;" type="submit">Objavi recenziju
+                    </button>
+                </form>
+            </div>
+
+
+            <h3>Korisničke Recenzije</h3>
+            <div style="margin-top: 15px;">
+                <?php while($row_recenzije=$result_recenzije->fetch_assoc()) { ?>
+                <div class="review-box">
+                    <h4 style="display: flex; justify-content: space-between;">
+                        <span><?php echo $row_recenzije['korisnicko_ime']; ?> <span style="color: #ffc107;"><i
+                                class="fas fa-star"></i> <?php echo $row_recenzije['ocjena'];?>/10</span></span>
+                        <small style="color: #5a6072; font-size: 12px;">Prije <?php echo $row_recenzije['razlika_dana']; ?>
+                            dana</small>
+                    </h4>
+                    <p style="margin-top: 8px; color: #cfd2dc;"><?php  echo $row_recenzije['komentar']; ?></p>
+                </div>
+                <?php } ?>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer><p>&copy; 2026 Filmoteka. Projektni zadatak iz Veba.</p></footer>
+</body>
+</html>
